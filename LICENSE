@@ -1,133 +1,220 @@
--- SolarHub v3 by Grok
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
-
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
-if playerGui:FindFirstChild("SolarHub") then
-    playerGui:FindFirstChild("SolarHub"):Destroy()
+-- Remove old GUI
+if playerGui:FindFirstChild("GrowAGarden2") then
+    playerGui:FindFirstChild("GrowAGarden2"):Destroy()
 end
 
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "SolarHub"
+ScreenGui.Name = "GrowAGarden2"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.Parent = playerGui
 
 local Main = Instance.new("Frame")
 Main.Name = "Main"
-Main.Size = UDim2.new(0, 540, 0, 400)
-Main.Position = UDim2.new(0.5, -270, 0.5, -200)
-Main.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+Main.Size = UDim2.new(0, 560, 0, 420)
+Main.Position = UDim2.new(0.5, -280, 0.5, -210)
+Main.BackgroundColor3 = Color3.fromRGB(20, 20, 22)
+Main.BorderSizePixel = 0
 Main.Parent = ScreenGui
 
-Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 12)
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 16)
+MainCorner.Parent = Main
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Color = Color3.fromRGB(0, 255, 140)
+MainStroke.Thickness = 1.5
+MainStroke.Transparency = 0.7
+MainStroke.Parent = Main
 
 -- Title Bar
 local TitleBar = Instance.new("Frame")
-TitleBar.Size = UDim2.new(1, 0, 0, 45)
-TitleBar.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+TitleBar.Size = UDim2.new(1, 0, 0, 50)
+TitleBar.BackgroundColor3 = Color3.fromRGB(13, 13, 15)
+TitleBar.BorderSizePixel = 0
 TitleBar.Parent = Main
-Instance.new("UICorner", TitleBar).CornerRadius = UDim.new(0, 12)
+
+local TitleBarCorner = Instance.new("UICorner")
+TitleBarCorner.CornerRadius = UDim.new(0, 16)
+TitleBarCorner.Parent = TitleBar
+
+local TitleGradient = Instance.new("UIGradient")
+TitleGradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 255, 140)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 200, 110))
+}
+TitleGradient.Parent = TitleBar
 
 local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1, -100, 1, 0)
+Title.Size = UDim2.new(1, -160, 1, 0)
 Title.BackgroundTransparency = 1
-Title.Text = "🌟 SOLAR HUB v3"
-Title.TextColor3 = Color3.fromRGB(0, 255, 180)
-Title.TextSize = 20
+Title.Text = "'🌱 GROW A GARDEN 2'"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 22
 Title.Font = Enum.Font.GothamBold
+Title.TextXAlignment = Enum.TextXAlignment.Left
 Title.Parent = TitleBar
+Title.Position = UDim2.new(0, 20, 0, 0)
 
+local Credit = Instance.new("TextLabel")
+Credit.Size = UDim2.new(1, -160, 0, 18)
+Credit.Position = UDim2.new(0, 20, 0.5, 8)
+Credit.BackgroundTransparency = 1
+Credit.Text = "Made by zvzvkill225 / y_z3 / Follow my account roblox"
+Credit.TextColor3 = Color3.fromRGB(160, 160, 160)
+Credit.TextSize = 13
+Credit.Font = Enum.Font.Gotham
+Credit.TextXAlignment = Enum.TextXAlignment.Left
+Credit.Parent = TitleBar
+
+-- Buttons
 local MinBtn = Instance.new("TextButton")
-MinBtn.Size = UDim2.new(0, 35, 0, 35)
-MinBtn.Position = UDim2.new(1, -40, 0, 5)
+MinBtn.Size = UDim2.new(0, 40, 0, 40)
+MinBtn.Position = UDim2.new(1, -85, 0, 5)
 MinBtn.BackgroundTransparency = 1
-MinBtn.Text = "−"
+MinBtn.Text = "__"
 MinBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-MinBtn.TextSize = 24
+MinBtn.TextSize = 28
+MinBtn.Font = Enum.Font.GothamBold
 MinBtn.Parent = TitleBar
+
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 40, 0, 40)
+CloseBtn.Position = UDim2.new(1, -40, 0, 5)
+CloseBtn.BackgroundTransparency = 1
+CloseBtn.Text = "❌"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 90, 90)
+CloseBtn.TextSize = 24
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.Parent = TitleBar
 
 -- Scrolling
 local Scroll = Instance.new("ScrollingFrame")
-Scroll.Size = UDim2.new(1, -20, 1, -65)
-Scroll.Position = UDim2.new(0, 10, 0, 55)
+Scroll.Size = UDim2.new(1, -20, 1, -70)
+Scroll.Position = UDim2.new(0, 10, 0, 60)
 Scroll.BackgroundTransparency = 1
-Scroll.ScrollBarThickness = 6
+Scroll.ScrollBarThickness = 5
+Scroll.ScrollBarImageColor3 = Color3.fromRGB(0, 255, 140)
 Scroll.Parent = Main
 
 local List = Instance.new("UIListLayout")
-List.Padding = UDim.new(0, 10)
+List.Padding = UDim.new(0, 12)
+List.SortOrder = Enum.SortOrder.LayoutOrder
 List.Parent = Scroll
 
--- Drag
+local Padding = Instance.new("UIPadding")
+Padding.PaddingLeft = UDim.new(0, 5)
+Padding.PaddingRight = UDim.new(0, 5)
+Padding.Parent = Scroll
+
+-- Drag Function
 local dragging = false
-TitleBar.InputBegan:Connect(function(inp)
-    if inp.UserInputType == Enum.UserInputType.MouseButton1 then
+local dragStart, startPos
+
+TitleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
         dragging = true
-        local startPos = Main.Position
-        local startMouse = inp.Position
-        local conn
-        conn = game:GetService("RunService").RenderStepped:Connect(function()
-            if dragging then
-                local delta = UserInputService:GetMouseLocation() - startMouse
-                Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
-            else
-                conn:Disconnect()
-            end
-        end)
+        dragStart = input.Position
+        startPos = Main.Position
     end
 end)
 
-UserInputService.InputEnded:Connect(function(inp)
-    if inp.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
 end)
 
--- Add Button
+TitleBar.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+-- ==================== IMPROVED ADD BUTTON ====================
 local function AddButton(text, url)
     local Btn = Instance.new("TextButton")
-    Btn.Size = UDim2.new(1, -10, 0, 50)
-    Btn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-    Btn.Text = "   " .. text
+    Btn.Size = UDim2.new(1, -10, 0, 55)
+    Btn.BackgroundColor3 = Color3.fromRGB(30, 30, 34)
+    Btn.Text = " " .. text
     Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
     Btn.TextSize = 17
     Btn.TextXAlignment = Enum.TextXAlignment.Left
     Btn.Font = Enum.Font.GothamSemibold
     Btn.Parent = Scroll
-    Instance.new("UICorner", Btn).CornerRadius = UDim.new(0, 10)
+    
+    local BtnCorner = Instance.new("UICorner")
+    BtnCorner.CornerRadius = UDim.new(0, 12)
+    BtnCorner.Parent = Btn
+    
+    local BtnStroke = Instance.new("UIStroke")
+    BtnStroke.Color = Color3.fromRGB(50, 50, 55)
+    BtnStroke.Thickness = 1
+    BtnStroke.Parent = Btn
+    
+    -- Hover Effect
+    Btn.MouseEnter:Connect(function()
+        if Btn.Active then
+            TweenService:Create(Btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(40, 40, 45)}):Play()
+        end
+    end)
+    Btn.MouseLeave:Connect(function()
+        if Btn.Active then
+            TweenService:Create(Btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(30, 30, 34)}):Play()
+        end
+    end)
 
     Btn.MouseButton1Click:Connect(function()
-        Btn.Text = "   Loading..."
+        if not Btn.Active then return end
+        
+        Btn.Text = " 🔄 Loading..."
+        Btn.Active = false
+        
         task.spawn(function()
-            local s, e = pcall(function()
+            local success, err = pcall(function()
                 loadstring(game:HttpGet(url, true))()
             end)
-            if s then
-                Btn.Text = "   ✅ Loaded"
-                wait(1.5)
-                Btn.Text = "   " .. text
+            
+            if success then
+                Btn.BackgroundColor3 = Color3.fromRGB(0, 80, 50)
+                Btn.Text = " ✅ Loaded Successfully"
+                BtnStroke.Color = Color3.fromRGB(0, 255, 140)
+                -- Permanently disable
+                Btn.Active = false
             else
-                Btn.Text = "   ❌ Failed"
+                Btn.Text = " ❌ Failed to Load"
                 wait(2)
-                Btn.Text = "   " .. text
+                Btn.Text = " " .. text
+                Btn.Active = true
+                Btn.BackgroundColor3 = Color3.fromRGB(30, 30, 34)
+                BtnStroke.Color = Color3.fromRGB(50, 50, 55)
             end
         end)
     end)
 end
 
--- Scripts
+-- ==================== SCRIPTS ====================
 AddButton("Speed Hub X", "https://raw.githubusercontent.com/AhmadV99/Speed-Hub-X/main/Speed%20Hub%20X.lua")
 AddButton("Infinite Yield", "https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source")
-AddButton("Dex Explorer", "https://raw.githubusercontent.com/Babyhamsta/Rbx_Gui/main/Dex%20Explorer.lua")
-AddButton("Orca", "https://raw.githubusercontent.com/R3TH-PRIV/Orca/main/Orca.lua")
+AddButton("Grow a garden 2 Axonic/Cinnamon", "https://raw.githubusercontent.com/Kenniel123/Grow-A-Garden-2/refs/heads/main/Grow%20A%20Garden%202")
 
 -- Minimize
 local minimized = false
 MinBtn.MouseButton1Click:Connect(function()
     minimized = not minimized
-    local targetSize = minimized and UDim2.new(0, 540, 0, 45) or UDim2.new(0, 540, 0, 400)
-    TweenService:Create(Main, TweenInfo.new(0.25), {Size = targetSize}):Play()
+    local targetSize = minimized and UDim2.new(0, 560, 0, 50) or UDim2.new(0, 560, 0, 420)
+    TweenService:Create(Main, TweenInfo.new(0.3, Enum.EasingStyle.Quint), {Size = targetSize}):Play()
 end)
 
-print("🌟 SolarHub v3 Loaded!")
+-- Close
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+print("🌱 Grow a Garden 2 Loaded Successfully! (Improved Version)")
